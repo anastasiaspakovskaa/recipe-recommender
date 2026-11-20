@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from ..database import get_db
 from ..models.recipe import Recipe
@@ -161,8 +162,17 @@ def add_ingredient_to_recipe(
     )
 
     db.add(recipe_ingredient)
-    db.commit()
-    db.refresh(recipe_ingredient)
+    try:
+        db.commit()
+        db.refresh(recipe_ingredient)
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Ingredient already exists in this recipe",
+        )
 
     return recipe_ingredient
 

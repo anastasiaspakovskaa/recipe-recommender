@@ -1,4 +1,4 @@
-from sqlalchemy import Float, ForeignKey, String
+from sqlalchemy import Float, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..database import Base
@@ -6,6 +6,14 @@ from ..database import Base
 
 class UserIngredient(Base):
     __tablename__ = "user_ingredients"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "ingredient_id",
+            name="uq_user_ingredient",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
 

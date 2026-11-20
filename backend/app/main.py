@@ -10,10 +10,14 @@ from .schemas.auth import LoginRequest, TokenResponse
 from .core.dependencies import get_current_user
 from .routers.ingredients import router as ingredients_router
 from .routers.recipes import router as recipes_router
+from .routers.users import router as users_router
+
 
 app = FastAPI(title="Recipe Recommendation API")
 app.include_router(ingredients_router)
 app.include_router(recipes_router)
+app.include_router(users_router)
+
 
 @app.get("/health")
 def health_check():
